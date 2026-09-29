@@ -18,27 +18,27 @@ export const skillCategories: SkillCategory[] = [
   {
     id: 'backend',
     label: 'Backend',
-    skills: ['FastAPI', 'Django', 'REST APIs', 'WebSockets'],
+    skills: ['FastAPI', 'Django', 'REST APIs', 'WebSockets', 'SQLAlchemy', 'JWT'],
   },
   {
     id: 'frontend',
     label: 'Frontend',
-    skills: ['React', 'Next.js', 'Tailwind CSS'],
+    skills: ['React', 'Next.js', 'Tailwind CSS', 'Redux Toolkit'],
   },
   {
     id: 'database',
     label: 'Database',
-    skills: ['PostgreSQL', 'MongoDB', 'MySQL'],
+    skills: ['PostgreSQL', 'pgvector', 'MongoDB', 'MySQL', 'Redis'],
   },
   {
     id: 'cloud',
     label: 'Cloud & DevOps',
-    skills: ['AWS', 'Google Cloud', 'Linux', 'Nginx', 'Git', 'Firebase'],
+    skills: ['AWS', 'Google Cloud', 'Linux', 'Nginx', 'Git', 'Firebase', 'RabbitMQ'],
   },
   {
     id: 'tools',
     label: 'Tools',
-    skills: ['Postman', 'Mirth Connect', 'OpenAI APIs'],
+    skills: ['Postman', 'Mirth Connect', 'OpenAI APIs', 'Ollama', 'Sentence Transformers', 'Twilio'],
   },
 ];
 

@@ -27,6 +27,15 @@ const techIcons: Record<string, string> = {
   Postman: '📮',
   'Mirth Connect': '🏥',
   'OpenAI APIs': '🤖',
+  SQLAlchemy: '🗂️',
+  JWT: '🔑',
+  pgvector: '🔍',
+  Ollama: '🦙',
+  'Sentence Transformers': '🧠',
+  'Redux Toolkit': '🔄',
+  Redis: '💾',
+  RabbitMQ: '🐇',
+  Twilio: '📞',
 };
 
 export default function TechStack() {

@@ -52,6 +52,32 @@ function ProjectVisual({ project, size = 'default' }: { project: Project; size?:
       color: '#10b981',
       bg: 'from-emerald-600/8 to-teal-600/4',
     },
+    'local-knowledge-rag': {
+      nodes: [
+        { x: 50, y: 18, r: 5, label: 'Docs' },
+        { x: 20, y: 48, r: 4, label: 'Embed' },
+        { x: 50, y: 48, r: 6, label: 'Vec' },
+        { x: 80, y: 48, r: 4, label: 'LLM' },
+        { x: 35, y: 78, r: 3, label: 'API' },
+        { x: 65, y: 78, r: 3, label: 'UI' },
+      ],
+      connections: [[0,1],[0,2],[1,2],[2,3],[2,4],[3,4],[4,5]],
+      color: '#f59e0b',
+      bg: 'from-amber-600/8 to-orange-600/4',
+    },
+    'ai-voice-agent': {
+      nodes: [
+        { x: 50, y: 16, r: 5, label: 'UI' },
+        { x: 20, y: 46, r: 4, label: 'API' },
+        { x: 50, y: 46, r: 6, label: 'MQ' },
+        { x: 80, y: 46, r: 4, label: 'AI' },
+        { x: 35, y: 78, r: 3, label: 'Tel' },
+        { x: 65, y: 78, r: 3, label: 'IVR' },
+      ],
+      connections: [[0,1],[0,2],[1,2],[2,3],[3,4],[4,5]],
+      color: '#06b6d4',
+      bg: 'from-cyan-600/8 to-sky-600/4',
+    },
   };
 
   const config = configs[project.id] ?? configs.farallon;
