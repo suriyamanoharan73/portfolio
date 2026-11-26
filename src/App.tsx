@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -15,6 +16,11 @@ import CustomCursor from './components/CustomCursor';
 import ScrollProgress from './components/ScrollProgress';
 
 export default function App() {
+  useEffect(() => {
+    const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+    fetch(`${apiBase}/api/health`).catch(() => {});
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#050508] text-white">
       <CustomCursor />
