@@ -1,63 +1,42 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { useInView } from '../hooks/useInView';
-
-// Contribution grid visualization (decorative)
-function ContributionGrid() {
-  const weeks = 52;
-  const days = 7;
-
-  // Generate a realistic-looking contribution pattern
-  const getLevel = (week: number, day: number): number => {
-    const seed = (week * 7 + day) * 13 + week;
-    const pseudo = (seed * 1664525 + 1013904223) & 0xffffffff;
-    const norm = Math.abs(pseudo) / 0xffffffff;
-    if (norm < 0.45) return 0;
-    if (norm < 0.65) return 1;
-    if (norm < 0.8) return 2;
-    if (norm < 0.92) return 3;
-    return 4;
-  };
-
-  const colors = [
-    'bg-white/3',
-    'bg-indigo-500/20',
-    'bg-indigo-500/40',
-    'bg-indigo-500/65',
-    'bg-indigo-500',
-  ];
-
-  return (
-    <div className="overflow-x-auto">
-      <div className="flex gap-1 min-w-max">
-        {Array.from({ length: weeks }).map((_, week) => (
-          <div key={week} className="flex flex-col gap-1">
-            {Array.from({ length: days }).map((_, day) => {
-              const level = getLevel(week, day);
-              return (
-                <div
-                  key={day}
-                  className={`w-2.5 h-2.5 rounded-sm ${colors[level]} transition-colors duration-200`}
-                  title={`Level ${level}`}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+import {
+  useGithubProfile,
+  useGithubContributions,
+  useGithubRepositories,
+  useGithubActivity,
+} from '../hooks/useGithub';
+import ContributionHeatmap from './github/ContributionHeatmap';
+import GithubStats from './github/GithubStats';
+import RepoList from './github/RepoList';
+import ActivityFeed from './github/ActivityFeed';
 
 export default function GithubSection() {
-  const { ref, inView } = useInView(0.15);
+  const { ref, inView } = useInView(0.1);
+  const currentYear = new Date().getFullYear();
+  const [year, setYear] = useState(currentYear);
+
+  const profileState = useGithubProfile();
+  const contributionsState = useGithubContributions(year);
+  const reposState = useGithubRepositories();
+  const activityState = useGithubActivity();
+
+  // Treat data as loading when it belongs to a different year (stale after year switch)
+  const contribLoading =
+    contributionsState.loading ||
+    (contributionsState.data !== null && contributionsState.data.year !== year);
 
   return (
     <section id="github" className="relative py-10 sm:py-16 border-t border-white/5">
       <div className="max-w-7xl mx-auto px-6" ref={ref}>
-        <div className="grid lg:grid-cols-2 gap-8 items-center">
-          {/* Left */}
+
+        {/* ── Top 2-column layout ─────────────────────────────────── */}
+        <div className="grid lg:grid-cols-2 gap-8 items-start">
+
+          {/* Left — intro + stats */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
@@ -65,7 +44,6 @@ export default function GithubSection() {
             className="space-y-8"
           >
             <div>
-              {/* <span className="section-number">08 / Code</span> */}
               <h2 className="font-['Space_Grotesk'] text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-none mt-4">
                 CODE IS WHERE
                 <br />
@@ -87,52 +65,109 @@ export default function GithubSection() {
               >
                 <GithubIcon width={18} height={18} />
                 <span className="text-sm font-medium truncate">github.com/suriyamanoharan73</span>
-                <ExternalLink size={13} className="text-[#4a4a5e] group-hover:text-white transition-colors ml-auto" />
+                <ExternalLink
+                  size={13}
+                  className="text-[#4a4a5e] group-hover:text-white transition-colors ml-auto"
+                />
               </a>
             </div>
 
-            {/* Stats row */}
-            <div className="flex gap-6 pt-2">
-              {[
-                { label: 'Backend', value: 'Focused' },
-                { label: 'Primary Lang', value: 'Python' },
-                { label: 'Open Source', value: 'Contributor' },
-              ].map((item) => (
-                <div key={item.label} className="space-y-1">
-                  <p className="text-xs text-[#3a3a4e] tracking-wider uppercase">{item.label}</p>
-                  <p className="text-sm font-medium text-white">{item.value}</p>
-                </div>
-              ))}
-            </div>
+            {/* Real GitHub stats */}
+            <GithubStats
+              profile={profileState.data}
+              contributions={contributionsState.data}
+              loading={profileState.loading || contribLoading}
+            />
           </motion.div>
 
-          {/* Right — contribution grid */}
+          {/* Right — heatmap + interest areas */}
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ delay: 0.2, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-4"
           >
-            <p className="text-xs text-[#3a3a4e] tracking-widest uppercase">
-              Contribution activity
-            </p>
-            <div className="bg-white/2 border border-white/5 rounded-2xl p-6 overflow-hidden">
-              <ContributionGrid />
-              <p className="text-xs text-[#2a2a3a] mt-4 text-center">
-                * Visualization is decorative — visit GitHub for actual activity
-              </p>
-            </div>
+            <ContributionHeatmap
+              data={contributionsState.data}
+              loading={contribLoading}
+              error={contributionsState.error}
+              year={year}
+              onYearChange={setYear}
+            />
 
             {/* Interest areas */}
-            <div className="grid grid-cols-2 gap-3 mt-6">
+            <div className="grid grid-cols-2 gap-3 mt-2">
               {['Backend APIs', 'AI Integration', 'Real-Time Systems', 'Database Design'].map(area => (
-                <div key={area} className="bg-white/2 border border-white/5 rounded-xl px-4 py-3 text-xs text-[#6b6b7e]">
+                <div
+                  key={area}
+                  className="bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3 text-xs text-[#6b6b7e]"
+                >
                   {area}
                 </div>
               ))}
             </div>
           </motion.div>
         </div>
+
+        {/* ── Repositories ───────────────────────────────────────── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.3, duration: 0.6 }}
+          className="mt-14"
+        >
+          <div className="flex items-end justify-between gap-4 mb-5">
+            <div>
+              <p className="text-xs text-[#3a3a4e] tracking-widest uppercase mb-1">Open Source</p>
+              <h3 className="font-['Space_Grotesk'] text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                REPOSITORIES
+              </h3>
+            </div>
+            <a
+              href="https://github.com/suriyamanoharan73?tab=repositories"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-[#3a3a4e] hover:text-indigo-400 transition-colors flex items-center gap-1"
+            >
+              View all <ExternalLink size={11} />
+            </a>
+          </div>
+
+          <RepoList
+            repos={reposState.data}
+            loading={reposState.loading}
+            error={reposState.error}
+          />
+        </motion.div>
+
+        {/* ── Recent Activity ─────────────────────────────────────── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.4, duration: 0.6 }}
+          className="mt-10"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-xs text-[#3a3a4e] tracking-widest uppercase">Recent Activity</p>
+            <a
+              href="https://github.com/suriyamanoharan73"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-[#2a2a3a] hover:text-indigo-400 transition-colors flex items-center gap-1"
+            >
+              GitHub profile <ExternalLink size={10} />
+            </a>
+          </div>
+
+          <div className="bg-white/[0.015] border border-white/5 rounded-2xl p-3">
+            <ActivityFeed
+              events={activityState.data?.events ?? null}
+              loading={activityState.loading}
+              error={activityState.error}
+            />
+          </div>
+        </motion.div>
+
       </div>
     </section>
   );
