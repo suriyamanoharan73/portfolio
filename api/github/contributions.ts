@@ -1,5 +1,5 @@
-import type { ApiRequest, ApiResponse } from '../_lib/github';
-import { USERNAME, CACHE_CONTROL, ghGraphQL } from '../_lib/github';
+import type { ApiRequest, ApiResponse } from '../_lib/github.js';
+import { USERNAME, CACHE_CONTROL, ghGraphQL } from '../_lib/github.js';
 
 const QUERY = `
   query ($login: String!, $from: DateTime!, $to: DateTime!) {

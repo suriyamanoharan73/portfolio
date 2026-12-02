@@ -1,5 +1,5 @@
-import type { ApiRequest, ApiResponse } from '../_lib/github';
-import { USERNAME, CACHE_CONTROL, ghRest } from '../_lib/github';
+import type { ApiRequest, ApiResponse } from '../_lib/github.js';
+import { USERNAME, CACHE_CONTROL, ghRest } from '../_lib/github.js';
 
 export default async function handler(_req: ApiRequest, res: ApiResponse): Promise<void> {
   try {
