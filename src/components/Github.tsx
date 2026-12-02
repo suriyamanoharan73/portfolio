@@ -6,13 +6,13 @@ import { useInView } from '../hooks/useInView';
 import {
   useGithubProfile,
   useGithubContributions,
-  useGithubRepositories,
-  useGithubActivity,
+  // useGithubRepositories,
+  // useGithubActivity,
 } from '../hooks/useGithub';
 import ContributionHeatmap from './github/ContributionHeatmap';
 import GithubStats from './github/GithubStats';
-import RepoList from './github/RepoList';
-import ActivityFeed from './github/ActivityFeed';
+// import RepoList from './github/RepoList';
+// import ActivityFeed from './github/ActivityFeed';
 
 export default function GithubSection() {
   const { ref, inView } = useInView(0.1);
@@ -21,8 +21,8 @@ export default function GithubSection() {
 
   const profileState = useGithubProfile();
   const contributionsState = useGithubContributions(year);
-  const reposState = useGithubRepositories();
-  const activityState = useGithubActivity();
+  // const reposState = useGithubRepositories();
+  // const activityState = useGithubActivity();
 
   // Treat data as loading when it belongs to a different year (stale after year switch)
   const contribLoading =
@@ -110,7 +110,7 @@ export default function GithubSection() {
         </div>
 
         {/* ── Repositories ───────────────────────────────────────── */}
-        <motion.div
+        {/* <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.3, duration: 0.6 }}
@@ -138,10 +138,10 @@ export default function GithubSection() {
             loading={reposState.loading}
             error={reposState.error}
           />
-        </motion.div>
+        </motion.div> */}
 
         {/* ── Recent Activity ─────────────────────────────────────── */}
-        <motion.div
+        {/* <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.4, duration: 0.6 }}
@@ -166,7 +166,7 @@ export default function GithubSection() {
               error={activityState.error}
             />
           </div>
-        </motion.div>
+        </motion.div> */}
 
       </div>
     </section>
